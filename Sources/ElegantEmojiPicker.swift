@@ -32,7 +32,7 @@ open class ElegantEmojiPicker: UIViewController {
         layout.minimumLineSpacing = 10
         layout.minimumInteritemSpacing = 10
         layout.sectionInset = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
-        layout.itemSize = CGSize(width: 40.0, height: 40.0)
+        layout.itemSize = CGSize(width: 46.0, height: 46.0)
         return layout
     }()
     var collectionView: UICollectionView!
@@ -91,7 +91,11 @@ open class ElegantEmojiPicker: UIViewController {
         if config.showSearch {
             searchFieldBackground = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterial))
             searchFieldBackground?.backgroundColor = .systemBackground.withAlphaComponent(0.5)
-            searchFieldBackground!.layer.cornerRadius = 8
+            if #available(iOS 26.0, *) {
+                searchFieldBackground!.cornerConfiguration = .capsule()
+            } else {
+                searchFieldBackground!.layer.cornerRadius = topElementHeight / 2
+            }
             searchFieldBackground!.clipsToBounds = true
             searchFieldBackground!.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(TappedSearchBackground)))
             self.view.addSubview(searchFieldBackground!, anchors: [.safeAreaLeading(padding), .safeAreaTop(padding*1.5), .height(topElementHeight)])
@@ -270,12 +274,12 @@ extension ElegantEmojiPicker: UITextFieldDelegate {
         let searchTerm = textField.text!
         DispatchQueue.global(qos: .userInteractive).async { [weak self] in
             guard let self = self else { return }
-
+            
             var results: [Emoji]?
             if count != 0 {
                 results = self.delegate?.emojiPicker(self, searchResultFor: searchTerm, fromAvailable: self.emojiSections) ?? ElegantEmojiPicker.getSearchResults(searchTerm, fromAvailable: self.emojiSections)
             }
-
+            
             DispatchQueue.main.async {
                 self.searchResults = results
                 self.collectionView?.reloadData()
@@ -374,7 +378,7 @@ extension ElegantEmojiPicker: UIGestureRecognizerDelegate {
         
         let location = sender.location(in: collectionView)
         guard let indexPath = collectionView.indexPathForItem(at: location), let cell = collectionView.cellForItem(at: indexPath) as? EmojiCell, !(sender.state == .began && cell.emoji.supportsSkinTones && config.supportsSkinTones) else  {  return }
-                
+        
         if sender.state == .began {
             ShowEmojiPreview(emoji: cell.emoji)
         } else if sender.state == .changed {
@@ -468,7 +472,7 @@ extension ElegantEmojiPicker {
                 let section = indexPath.section
                 sectionCounts[section] = (sectionCounts[section] ?? 0) + 1
             }
-
+            
             let mostVisibleSection = sectionCounts.max(by: { $0.1 < $1.1 })?.key ?? 0
             
             DispatchQueue.main.async { [weak self] in
@@ -576,7 +580,7 @@ extension ElegantEmojiPicker {
         if cleanSearchTerm.last == " " { cleanSearchTerm.removeLast() }
         
         var results = [Emoji]()
-
+        
         for section in fromAvailable {
             results.append(contentsOf: section.emojis.filter {
                 $0.aliases.contains(where: { $0.localizedCaseInsensitiveContains(cleanSearchTerm) }) ||
