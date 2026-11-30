@@ -47,6 +47,6 @@ class EmojiCell: UICollectionViewCell {
     
     override func layoutSubviews() {
         super.layoutSubviews()
-        label.font = .systemFont(ofSize: self.frame.width*0.9)
+        label.font = .systemFont(ofSize: self.frame.width*0.85)
     }
 }
