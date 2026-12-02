@@ -89,18 +89,22 @@ open class ElegantEmojiPicker: UIViewController {
         }
         
         if config.showSearch {
-            searchFieldBackground = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterial))
-            searchFieldBackground?.backgroundColor = .systemBackground.withAlphaComponent(0.5)
             if #available(iOS 26.0, *) {
+                let glassEffect = UIGlassEffect(style: .regular)
+                glassEffect.isInteractive = true
+                searchFieldBackground = UIVisualEffectView(effect: glassEffect)
                 searchFieldBackground!.cornerConfiguration = .capsule()
             } else {
+                searchFieldBackground = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterial))
+                searchFieldBackground?.backgroundColor = .systemBackground.withAlphaComponent(0.5)
                 searchFieldBackground!.layer.cornerRadius = topElementHeight / 2
+                searchFieldBackground!.clipsToBounds = true
             }
-            searchFieldBackground!.clipsToBounds = true
             searchFieldBackground!.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(TappedSearchBackground)))
             self.view.addSubview(searchFieldBackground!, anchors: [.safeAreaLeading(padding), .safeAreaTop(padding*1.5), .height(topElementHeight)])
             
             let spacing = 10.0
+            let horizontalPadding = 16.0
             
             clearButton = UIButton()
             clearButton!.setImage(UIImage(systemName: "xmark.circle.fill"), for: .normal)
@@ -110,13 +114,13 @@ open class ElegantEmojiPicker: UIViewController {
             clearButton!.setContentHuggingPriority(.required, for: .horizontal)
             clearButton!.setContentCompressionResistancePriority(.required, for: .horizontal)
             clearButton!.addTarget(self, action: #selector(ClearButtonTap), for: .touchUpInside)
-            searchFieldBackground?.contentView.addSubview(clearButton!, anchors: [.trailing(spacing), .top(spacing), .bottom(spacing)])
+            searchFieldBackground?.contentView.addSubview(clearButton!, anchors: [.trailing(horizontalPadding), .top(spacing), .bottom(spacing)])
             
             searchField = UITextField()
             searchField!.placeholder = localization.searchFieldPlaceholder
             searchField!.delegate = self
             searchField!.addTarget(self, action: #selector(searchFieldChanged), for: .editingChanged)
-            searchFieldBackground!.contentView.addSubview(searchField!, anchors: [.leading(spacing), .top(spacing), .bottom(spacing), .trailingToLeading(clearButton!, spacing)])
+            searchFieldBackground!.contentView.addSubview(searchField!, anchors: [.leading(horizontalPadding), .top(spacing), .bottom(spacing), .trailingToLeading(clearButton!, spacing)])
         }
         
         if config.showRandom {
