@@ -17,7 +17,7 @@ open class ElegantEmojiPicker: UIViewController {
     public let localization: ElegantLocalization
     
     let padding = 16.0
-    let topElementHeight = 40.0
+    let topElementHeight = 44.0
     
     var searchFieldBackground: UIVisualEffectView?
     var searchField: UITextField?
